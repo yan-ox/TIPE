@@ -18,18 +18,18 @@ char* create_newname(char* old);
 
 char *create_newname(char *old) {
     const char *suffix = "_filtre.png";
+    const char *dot = strrchr(old, '.');
 
-    size_t old_len = strlen(old);
-    size_t suffix_len = strlen(suffix);
+    size_t base_len = (dot != NULL) ? (size_t)(dot - old) : strlen(old);
+    size_t total = base_len + strlen(suffix) + 1;
 
-    /* old name + suffix + terminating NUL */
-    char *new = malloc(old_len + suffix_len + 1);
+    char *new = malloc(total);
     if (new == NULL) {
         return NULL;
     }
 
-    memcpy(new, old, old_len);
-    memcpy(new + old_len, suffix, suffix_len + 1); /* +1 copies '\0' */
+    memcpy(new, old, base_len);
+    memcpy(new + base_len, suffix, strlen(suffix) + 1);
 
     return new;
 }
@@ -68,22 +68,39 @@ void free_mat_int(int** mat, int n){
     free(mat);
 }
 
+int clamp255(float v) {
+    if (v < 0.0f) return 0;
+    if (v > 255.0f) return 255;
+    return (int)(v + 0.5f); // round to nearest
+}
+
 void apply_pixel(img* base, img* out, float mat[3][3], int x, int y){
-    for(int k = 0; k < 3; k ++){
-        int cpt = 0;
-        for(int i = 0; i < 3; i ++){
-            for(int j = 0; j < 3; j ++){
-                //printf("mat: %.2f\n", mat[i][j]);
-                cpt += (int) mat[i][j] * base->tab[ind(x + i - 1, y + j - 1, base->width) + k];
+    int p = ind(x, y, base->width);
+
+    for (int k = 0; k < 3; k++) {
+        float sum = 0.0f;
+
+        for (int j = -1; j <= 1; j++) {
+            for (int i = -1; i <= 1; i++) {
+                int nx = x + i;
+                int ny = y + j;
+
+                int q = ind(nx, ny, base->width);
+                float weight = mat[j + 1][i + 1];
+
+                sum += weight * base->tab[q * base->channels + k];
             }
         }
-        //printf("cpt: %d\n", cpt);
-        size_t i = ind(x, y, out->width);
-        out->tab[i + k] = cpt;
+        //printf("x: %d, y: %d, p + k: %d\nk: %d, value: %d\n", x, y, p+k, k, clamp255(sum));
+        out->tab[p * out->channels + k] = clamp255(sum);
+        //assert(x <= 3);
     }
 }
 
 void filter_image(img* base, img* out, float mat[3][3]){
+    printf("base->width: %d, base->height: %d, ", base->width, base->height);
+    printf("out->width: %d, out->height: %d\n", out->width, out->height);
+    //assert(false);
     int cpt = 0;
     for(int x = 1; x < base->width - 1; x ++){
         for(int y = 1; y < base->height - 1; y ++){
@@ -92,7 +109,7 @@ void filter_image(img* base, img* out, float mat[3][3]){
         }
     }
     int peri = 2 * base->height + 2 * base->width - 4;
-    int taille = base->height * base->height;
+    int taille = base->width * base->height;
     printf("taille: %d, cpt: %d, peri: %d, meant: %d\n", taille, cpt, peri, taille - peri);
 }
 
@@ -103,29 +120,51 @@ img* copy(img* image){
     output->width = image->width;
     output->height= image->height;
     output->channels = image->channels;
-    output->tab = malloc(output->width * output->height * output->channels * sizeof(*output->tab));
-    //
     size_t img_size = image->width * image->height * image->channels;
+    output->tab = malloc(img_size * sizeof(unsigned char));
     //
     for (size_t i = 0; i < img_size; i ++){
         //Calculates the coordinates
         output->tab[i] = image->tab[i];
     }
     //
-    return image = output;
+    return output;
 }
 
-void main(int argc, char* argv[]){
+int main(int argc, char* argv[]){
     float mat_test[3][3] = 
     {
-        {0, -1, 0},
-        {-1, 5, -1},
-        {0, -1, 0}
+        {1/16., 2/16., 1/16.},
+        {2/16., 4/16., 2/16.},
+        {1/16., 2/16., 1/16.}
     };
     assert(argc == 2 && "Invalid input: fichier.png/jpg");
     char* base_name = argv[1];
     //
     img* base = img_open(base_name);
+    //
+    // test
+    /*
+    img* img5x5 = malloc(sizeof(img));
+    img5x5->channels = 3;
+    img5x5->height = 5;
+    img5x5->width = 5;
+    int size = img5x5->width * img5x5->height;
+    img5x5->tab = malloc(img5x5->channels * size * sizeof(unsigned char));
+    for(int i = 0; i < size; i ++){
+        for(int k = 0; k < img5x5->channels; k ++){
+            img5x5->tab[i * img5x5->channels + k] = clamp255(255 / (k + 1));
+        }
+    }
+    img* test_copy = copy(img5x5);
+    savesupr_img(img5x5, "test.png");
+    printf("base_save\n");
+    filter_image(img5x5, test_copy, mat_test);
+    savesupr_img(test_copy, "test_filtre.png");
+    //assert(false);
+    */
+    //
+    printf("base->width: %d, base->height: %d\n", base->width, base->height);
     //
     char * base_namev2 = malloc((strlen(base_name) - 4) * sizeof(char));
     for(int i = 0; i < strlen(base_name) - 4; i ++){
@@ -144,6 +183,7 @@ void main(int argc, char* argv[]){
     printf("save\n");
     //
     free_img(base);
+    free_img(out);
     free(new_name);
     printf("free\n");
 }
