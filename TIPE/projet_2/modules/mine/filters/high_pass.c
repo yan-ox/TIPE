@@ -114,8 +114,7 @@ void filter_image(img* base, img* out, float mat[3][3]){
 }
 
 img* copy(img* image){
-    /*Copy image
-    */
+    /*Copy image*/
     img* output = malloc(sizeof(img));  //New image initialisation
     output->width = image->width;
     output->height= image->height;
@@ -124,7 +123,7 @@ img* copy(img* image){
     output->tab = malloc(img_size * sizeof(unsigned char));
     //
     for (size_t i = 0; i < img_size; i ++){
-        //Calculates the coordinates
+        //Copies the coordinates
         output->tab[i] = image->tab[i];
     }
     //
