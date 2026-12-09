@@ -117,6 +117,26 @@ void print_mat_int(int** mat, int n, int m){
     printf("}\n");
 }
 
+void print_mat_float(float** mat, int n, int m){
+    printf("{");
+    for(int i = 0; i < n; i ++){
+        printf("[");
+        for(int j = 0; j < m; j ++){
+            if(j + 1 == m){
+                printf("%.2f", mat[i][j]);
+            } else {
+                printf("%.2f, ", mat[i][j]);
+            }
+        }
+        if(i + 1 == n){
+            printf("];\n");
+        } else {
+            printf("]");
+        }
+    }
+    printf("}\n");
+}
+
 // Frees
 
 void free_mat_float(float** mat, int n){
