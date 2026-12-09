@@ -1,3 +1,5 @@
+// up_KNN.c
+
 #include "..//img_manage.h"
 #include "..//basics.h"
 
@@ -12,19 +14,6 @@ void KNN(img* base, img* out, size_t i, int k, float coef); //works
 int* create_nearest(int width, int height, int max_rad, int* coord, int k); //works
 void full_apply(img* base, img* out, int k, float coef); //works
 char* create_newname(char* old, float coef, int k); //works
-
-
-void print_pixel(img* im, size_t i){
-    printf("RGB: (%d, %d, %d)\n", im->tab[i], im->tab[i+1], im->tab[i+2]);
-}
-
-void print_mult_coord(int* coords, int n){
-    for(int i = 0; i < n; i ++){
-        printf("[");
-        printf("%d, %d", coords[i], coords[n + i]);
-        printf("]\n");
-    }
-}
 
 char* create_newname(char* old, float coef, int k){
     /*Is in charge of creating a new name for the output file
@@ -232,9 +221,6 @@ void full_apply(img* base, img* out, int k, float coef){
     free(coordo);
     free(coordbo);
 }
-
-
-
 
 void main(int argc,char *argv[]){
     assert(argc == 4 && "Invalid input: fichier.png/jpg coef k");

@@ -1,3 +1,5 @@
+// filter.c
+
 #include "img_manage.h"
 #include "basics.h"
 
@@ -32,46 +34,6 @@ char *create_newname(char *old) {
     memcpy(new + base_len, suffix, strlen(suffix) + 1);
 
     return new;
-}
-
-void print_mat_int(int** mat, int n, int m){
-    printf("{");
-    for(int i = 0; i < n; i ++){
-        printf("[");
-        for(int j = 0; j < m; j ++){
-            if(j + 1 == m){
-                printf("%.d", mat[i][j]);
-            } else {
-                printf("%.d, ", mat[i][j]);
-            }
-        }
-        if(i + 1 == n){
-            printf("];\n");
-        } else {
-            printf("]");
-        }
-    }
-    printf("}\n");
-}
-
-void free_mat_float(float** mat, int n){
-    for(int i = 0; i < n; i ++){
-        free(mat[i]);
-    }
-    free(mat);
-}
-
-void free_mat_int(int** mat, int n){
-    for(int i = 0; i < n; i ++){
-        free(mat[i]);
-    }
-    free(mat);
-}
-
-int clamp255(float v) {
-    if (v < 0.0f) return 0;
-    if (v > 255.0f) return 255;
-    return (int)(v + 0.5f); // round to nearest
 }
 
 void apply_pixel(img* base, img* out, float mat[3][3], int x, int y){

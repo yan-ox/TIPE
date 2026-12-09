@@ -1,8 +1,14 @@
 // basics.c
+/*
+in ..\tests\o>
+Compile line:
+gcc ..\..\mine\basics.c img_manage.o -c -o basics.o
+*/
+
+#include "img_manage.h"
+#include "basics.h"
 
 #include <stdio.h>
-
-#include "basics.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -77,4 +83,52 @@ void hex_to_rgb(int* RGB, int hex){
     RGB[0] = ((hex >> 16) & 0xFF) / 255.0;  // Extract the RR byte
     RGB[1] = ((hex >> 8) & 0xFF) / 255.0;   // Extract the GG byte
     RGB[2] = ((hex) & 0xFF) / 255.0;        // Extract the BB byte
+}
+
+int clamp255(float v) {
+    if (v < 0.0f) return 0;
+    if (v > 255.0f) return 255;
+    return (int)(v + 0.5f); // round to nearest
+}
+
+// Prints
+
+void print_pixel(img* im, int i){
+    printf("RGB: (%d, %d, %d)\n", im->tab[i], im->tab[i+1], im->tab[i+2]);
+}
+
+void print_mat_int(int** mat, int n, int m){
+    printf("{");
+    for(int i = 0; i < n; i ++){
+        printf("[");
+        for(int j = 0; j < m; j ++){
+            if(j + 1 == m){
+                printf("%.d", mat[i][j]);
+            } else {
+                printf("%.d, ", mat[i][j]);
+            }
+        }
+        if(i + 1 == n){
+            printf("];\n");
+        } else {
+            printf("]");
+        }
+    }
+    printf("}\n");
+}
+
+// Frees
+
+void free_mat_float(float** mat, int n){
+    for(int i = 0; i < n; i ++){
+        free(mat[i]);
+    }
+    free(mat);
+}
+
+void free_mat_int(int** mat, int n){
+    for(int i = 0; i < n; i ++){
+        free(mat[i]);
+    }
+    free(mat);
 }
