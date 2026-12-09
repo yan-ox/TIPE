@@ -1,7 +1,16 @@
 // up_KNN.c
+/*
+in ..\..\tests>
+Compile line:
+gcc ..\mine\upscalers\up_KNN.c o\basics.o o\img_manage.o -o KNN.exe
+in ..\..\tests\o>
+Compile line:
+gcc ..\..\mine\upscalers\up_KNN.c basics.o img_manage.o -c -o KNN.o
+*/
 
 #include "..//img_manage.h"
 #include "..//basics.h"
+#include "up_KNN.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -9,11 +18,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include <string.h>
-
-void KNN(img* base, img* out, size_t i, int k, float coef); //works
-int* create_nearest(int width, int height, int max_rad, int* coord, int k); //works
-void full_apply(img* base, img* out, int k, float coef); //works
-char* create_newname(char* old, float coef, int k); //works
+#include <stddef.h>
 
 char* create_newname(char* old, float coef, int k){
     /*Is in charge of creating a new name for the output file
@@ -222,6 +227,16 @@ void full_apply(img* base, img* out, int k, float coef){
     free(coordbo);
 }
 
+img* upscale_KNN(img* input, int k, float coef){
+    /*
+    Used to easily use this upscaler in other C file
+    */
+    img* upscaled = empty_expand(input, coef * input->width);
+    //
+    full_apply(input, upscaled, k, coef);
+    return upscaled;
+}
+
 void main(int argc,char *argv[]){
     assert(argc == 4 && "Invalid input: fichier.png/jpg coef k");
     char* base_name = argv[1];
@@ -237,7 +252,7 @@ void main(int argc,char *argv[]){
     char* new_name = create_newname(base_namev2, coef, k);
     free(base_namev2);
     //
-    img* upscaled = make_expand(base, coef * base->width);
+    img* upscaled = empty_expand(base, coef * base->width);
     printf("expand\n");
     //
     printf("output_size: %d\n", upscaled->width * upscaled->height);
