@@ -5,8 +5,8 @@ Compile line:
 gcc ..\mine\main.c o\basics.o o\img_manage.o o\img_manage.o o\KNN.o -o main.exe
 */
 
-#include "basics.h"
 #include "img_manage.h"
+#include "basics.h"
 #include "filter.h"
 #include "upscalers\up_KNN.h"
 
