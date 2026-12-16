@@ -5,7 +5,7 @@ Compile line:
 gcc ..\mine\filter.c o\basics.o o\img_manage.o -o filter.exe
 in ..\..\tests\o>
 Compile line:
-gcc ..\..\mine\filter.c basics.o img_manage.o -o filter.o
+gcc ..\..\mine\filter.c -c -o filter.o
 */
 
 #include "img_manage.h"
@@ -19,7 +19,7 @@ gcc ..\..\mine\filter.c basics.o img_manage.o -o filter.o
 #include <math.h>
 #include <string.h>
 
-char *create_newname(char *old) {
+char *create_newname_f(char *old) {
     const char *suffix = "_filtre.png";
     const char *dot = strrchr(old, '.');
     //
@@ -123,7 +123,7 @@ int main(int argc, char* argv[]){
     for(int i = 0; i < strlen(base_name) - 4; i ++){
         base_namev2[i] = base_name[i];
     }
-    char* new_name = create_newname(base_namev2);
+    char* new_name = create_newname_f(base_namev2);
     free(base_namev2);
     printf("newname\n");
     //

@@ -5,7 +5,7 @@ Compile line:
 gcc ..\mine\upscalers\up_KNN.c o\basics.o o\img_manage.o -o KNN.exe
 in ..\..\tests\o>
 Compile line:
-gcc ..\..\mine\upscalers\up_KNN.c basics.o img_manage.o -c -o KNN.o
+gcc ..\..\mine\upscalers\up_KNN.c -c -o KNN.o
 */
 
 #include "..//img_manage.h"
@@ -20,7 +20,7 @@ gcc ..\..\mine\upscalers\up_KNN.c basics.o img_manage.o -c -o KNN.o
 #include <string.h>
 #include <stddef.h>
 
-char* create_newname(char* old, float coef, int k){
+char* create_newname_k(char* old, float coef, int k){
     /*Is in charge of creating a new name for the output file
     considering the coef used and the k argument of KNN
     */
@@ -249,7 +249,7 @@ void main(int argc,char *argv[]){
     for(int i = 0; i < strlen(base_name) - 4; i ++){
         base_namev2[i] = base_name[i];
     }
-    char* new_name = create_newname(base_namev2, coef, k);
+    char* new_name = create_newname_k(base_namev2, coef, k);
     free(base_namev2);
     //
     img* upscaled = empty_expand(base, coef * base->width);

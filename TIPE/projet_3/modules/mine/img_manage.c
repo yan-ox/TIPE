@@ -135,3 +135,6 @@ void savesupr_img(img* image, char* name){
     free_img(image);
 }
 
+void print_pixel(img* im, int i){
+    printf("RGB: (%d, %d, %d)\n", im->tab[i], im->tab[i+1], im->tab[i+2]);
+}

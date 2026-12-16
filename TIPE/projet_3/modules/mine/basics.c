@@ -2,7 +2,7 @@
 /*
 in ..\tests\o>
 Compile line:
-gcc ..\..\mine\basics.c img_manage.o -c -o basics.o
+gcc ..\..\mine\basics.c -c -o basics.o
 */
 
 #include "img_manage.h"
@@ -92,10 +92,6 @@ int clamp255(float v) {
 }
 
 // Prints
-
-void print_pixel(img* im, int i){
-    printf("RGB: (%d, %d, %d)\n", im->tab[i], im->tab[i+1], im->tab[i+2]);
-}
 
 void print_mat_int(int** mat, int n, int m){
     printf("{");
