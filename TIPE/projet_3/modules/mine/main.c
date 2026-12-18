@@ -3,6 +3,7 @@
 in ..\..\tests>
 Compile line:
 gcc ..\mine\main.c o\basics.o o\img_manage.o o\img_manage.o o\KNN.o -o main.exe
+gcc ..\mine\main.c ..\mine\basics.c ..\mine\img_manage.c ..\mine\img_manage.c ..\mine\upscalers\up_KNN.c
 */
 
 #include "img_manage.h"
